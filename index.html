@@ -1,0 +1,1067 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Rutas Propuestas — Problema Spider Clusters</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: #f5f7fa;
+    color: #2d3748;
+    line-height: 1.5;
+    padding: 20px 0;
+  }
+  .slide {
+    max-width: 1200px;
+    margin: 0 auto 30px auto;
+    background: white;
+    border-radius: 10px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    padding: 40px;
+    page-break-after: always;
+  }
+  .slide-header {
+    border-bottom: 3px solid #4299e1;
+    padding-bottom: 15px;
+    margin-bottom: 25px;
+  }
+  h1 { color: #2b6cb0; font-size: 28px; margin-bottom: 8px; }
+  h2 { color: #2d3748; font-size: 22px; margin-bottom: 15px; }
+  h3 { color: #2b6cb0; font-size: 18px; margin-bottom: 10px; margin-top: 15px; }
+  h4 { color: #4a5568; font-size: 14px; text-transform: uppercase; letter-spacing: .5px; margin-bottom: 8px; }
+  p { margin-bottom: 12px; }
+  ul { margin-left: 22px; margin-bottom: 12px; }
+  li { margin-bottom: 6px; }
+  .subtitle { color: #718096; font-size: 14px; }
+
+  /* Hero */
+  .hero {
+    text-align: center;
+    padding: 70px 40px;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    border-radius: 10px;
+    margin-bottom: 30px;
+  }
+  .hero h1 { color: white; font-size: 44px; border: none; margin-bottom: 15px; }
+  .hero .subtitle { color: rgba(255,255,255,0.9); font-size: 18px; margin-bottom: 8px; }
+  .hero .meta { color: rgba(255,255,255,0.75); font-size: 13px; margin-top: 18px; }
+
+  /* KPI boxes */
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    margin: 20px 0;
+  }
+  .stat-box {
+    background: #edf2f7;
+    border-radius: 8px;
+    padding: 18px;
+    text-align: center;
+    border-left: 5px solid #4299e1;
+  }
+  .stat-box.danger { border-left-color: #e53e3e; background: #fff5f5; }
+  .stat-box.warn { border-left-color: #ed8936; background: #fffaf0; }
+  .stat-box.ok { border-left-color: #48bb78; background: #f0fff4; }
+  .stat-value { font-size: 30px; font-weight: 700; color: #2d3748; }
+  .stat-label { font-size: 11px; color: #718096; text-transform: uppercase; margin-top: 4px; letter-spacing: .5px; }
+
+  /* Problem/alt section */
+  .section {
+    background: #f7fafc;
+    border-radius: 8px;
+    padding: 20px;
+    margin-bottom: 18px;
+    border-left: 5px solid #718096;
+  }
+  .section.problem { background: #fff5f5; border-left-color: #e53e3e; }
+  .section.alt-a { background: #f0fff4; border-left-color: #38a169; }
+  .section.alt-b { background: #ebf8ff; border-left-color: #3182ce; }
+  .section.alt-c { background: #fffaf0; border-left-color: #ed8936; }
+  .section.recommend { background: #fffff0; border-left-color: #d69e2e; }
+
+  .badge {
+    display: inline-block;
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-weight: 700;
+    font-size: 12px;
+    margin-right: 8px;
+    text-transform: uppercase;
+    letter-spacing: .5px;
+  }
+  .badge.a { background: #38a169; color: white; }
+  .badge.b { background: #3182ce; color: white; }
+  .badge.c { background: #ed8936; color: white; }
+  .badge.rec { background: #d69e2e; color: white; }
+  .badge.low { background: #c6f6d5; color: #22543d; }
+  .badge.mid { background: #fefcbf; color: #744210; }
+  .badge.high { background: #fed7d7; color: #742a2a; }
+
+  /* Click counter visualization */
+  .flow {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    margin: 15px 0;
+    flex-wrap: wrap;
+  }
+  .click-step {
+    background: white;
+    border: 1px solid #e2e8f0;
+    border-radius: 6px;
+    padding: 10px 14px;
+    font-size: 13px;
+    min-width: 140px;
+    text-align: center;
+  }
+  .click-step .num {
+    display: inline-block;
+    background: #e53e3e;
+    color: white;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    line-height: 22px;
+    font-weight: 700;
+    margin-right: 6px;
+    font-size: 12px;
+  }
+  .click-step.ok .num { background: #38a169; }
+  .arrow { color: #a0aec0; font-size: 20px; }
+
+  /* Comparison table */
+  .compare-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 15px 0;
+    font-size: 13px;
+  }
+  .compare-table th {
+    background: #2d3748;
+    color: white;
+    padding: 10px;
+    text-align: left;
+    font-weight: 600;
+  }
+  .compare-table td {
+    padding: 10px;
+    border-bottom: 1px solid #e2e8f0;
+    vertical-align: top;
+  }
+  .compare-table tr:nth-child(even) td { background: #f7fafc; }
+  .compare-table .rec-row td { background: #fffff0 !important; font-weight: 500; }
+
+  /* Mockup map visualization */
+  .mockup {
+    background: #e6f0e9;
+    border: 2px solid #a0c4a8;
+    border-radius: 8px;
+    padding: 20px;
+    margin: 15px 0;
+    position: relative;
+    min-height: 180px;
+    display: flex;
+    gap: 40px;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+  .spider-cluster {
+    position: relative;
+    width: 60px;
+    height: 60px;
+  }
+  .spider-cluster .circle {
+    width: 44px;
+    height: 44px;
+    background: #e53e3e;
+    border: 3px solid #fff;
+    border-radius: 50%;
+    color: white;
+    font-weight: 700;
+    font-size: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: absolute;
+    top: 8px;
+    left: 8px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+  }
+  .spider-cluster .dashed-ring {
+    position: absolute;
+    top: 0; left: 0;
+    width: 60px;
+    height: 60px;
+    border: 2px dashed #4a5568;
+    border-radius: 50%;
+  }
+  .legend {
+    font-size: 12px;
+    color: #4a5568;
+    text-align: center;
+    margin-top: 10px;
+  }
+
+  /* Two-col layout */
+  .two-col {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    margin: 15px 0;
+  }
+  .three-col {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+    margin: 15px 0;
+  }
+  .card {
+    background: white;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 18px;
+  }
+  .card.highlight { border-color: #d69e2e; border-width: 2px; box-shadow: 0 2px 8px rgba(214,158,46,0.2); }
+
+  code {
+    background: #edf2f7;
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-size: 12px;
+    font-family: 'Courier New', monospace;
+  }
+
+  /* Visual frame sequence */
+  .frame-sequence {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 14px;
+    margin: 20px 0;
+  }
+  .frame {
+    background: white;
+    border: 2px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 10px;
+  }
+  .frame.highlight { border-color: #38a169; box-shadow: 0 2px 8px rgba(56,161,105,0.2); }
+  .frame-label {
+    font-size: 10px;
+    text-transform: uppercase;
+    color: #718096;
+    margin-bottom: 4px;
+    letter-spacing: .5px;
+    font-weight: 700;
+  }
+  .frame-title {
+    font-size: 13px;
+    color: #2d3748;
+    margin-bottom: 8px;
+    font-weight: 600;
+    line-height: 1.3;
+  }
+  .frame svg { width: 100%; height: auto; display: block; }
+  .frame-caption {
+    font-size: 11px;
+    color: #4a5568;
+    margin-top: 8px;
+    line-height: 1.4;
+  }
+
+  .kbd {
+    display: inline-block;
+    background: #2d3748;
+    color: white;
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-family: 'Courier New', monospace;
+    font-size: 11px;
+    font-weight: 600;
+    border-bottom: 2px solid #1a202c;
+    vertical-align: middle;
+  }
+  .kbd.gray { background: #edf2f7; color: #2d3748; border-bottom-color: #cbd5e0; }
+
+  /* Question block */
+  .question {
+    background: #ebf4ff;
+    border-left: 4px solid #4299e1;
+    padding: 14px 18px;
+    border-radius: 4px;
+    margin-bottom: 12px;
+  }
+  .question strong { color: #2b6cb0; }
+</style>
+</head>
+<body>
+
+<!-- SLIDE 1: PORTADA -->
+<div class="hero">
+  <h1>Rutas Propuestas</h1>
+  <p class="subtitle">Problema de los <strong>spider clusters</strong> en el mapa</p>
+  <p class="subtitle">y cómo recuperar la velocidad que dio el acordeón</p>
+  <p class="meta">OrdenamePay · Frontend Angular · Abril 2026</p>
+</div>
+
+<!-- SLIDE 2: CONTEXTO -->
+<div class="slide">
+  <div class="slide-header">
+    <h1>1 · Contexto</h1>
+    <p class="subtitle">Qué es Rutas Propuestas y qué mejoró el acordeón</p>
+  </div>
+
+  <h2>La vista</h2>
+  <div class="two-col">
+    <div class="card">
+      <h4>Panel izquierdo — Tabla con acordeón</h4>
+      <p>Vehículos agrupados por geocerca. Cada vehículo se expande y muestra los documentos asignados (N° doc, cliente, monto, estado).</p>
+      <p>Permite: marcar checkboxes · elegir "Ruta destino" · clic en <strong>Mover</strong>.</p>
+    </div>
+    <div class="card">
+      <h4>Panel derecho — Mapa Mapbox</h4>
+      <p>Puntos geolocalizados coloreados por vehículo. Cuando hay coordenadas muy cercanas, Mapbox agrupa varios puntos en un <strong>spider cluster</strong> (círculo con número).</p>
+    </div>
+  </div>
+
+  <h2>Qué mejoró el acordeón</h2>
+  <div class="stats">
+    <div class="stat-box ok">
+      <div class="stat-value">+</div>
+      <div class="stat-label">Traspaso masivo rápido desde la tabla</div>
+    </div>
+    <div class="stat-box ok">
+      <div class="stat-value">1 click</div>
+      <div class="stat-label">"Mover" al vehículo destino</div>
+    </div>
+    <div class="stat-box warn">
+      <div class="stat-value">?</div>
+      <div class="stat-label">Pero ¿y cuando parto desde el mapa?</div>
+    </div>
+    <div class="stat-box danger">
+      <div class="stat-value">15+</div>
+      <div class="stat-label">Clics si hay spiders</div>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 3: EL PROBLEMA -->
+<div class="slide">
+  <div class="slide-header">
+    <h1>2 · El problema concreto</h1>
+    <p class="subtitle">Escenario real: 6 puntos distribuidos en 3 spider clusters</p>
+  </div>
+
+  <div class="mockup">
+    <div>
+      <div class="spider-cluster">
+        <div class="dashed-ring"></div>
+        <div class="circle">2</div>
+      </div>
+      <div class="legend">Spider 1 · 2 docs</div>
+    </div>
+    <div>
+      <div class="spider-cluster">
+        <div class="dashed-ring"></div>
+        <div class="circle">2</div>
+      </div>
+      <div class="legend">Spider 2 · 2 docs</div>
+    </div>
+    <div>
+      <div class="spider-cluster">
+        <div class="dashed-ring"></div>
+        <div class="circle">2</div>
+      </div>
+      <div class="legend">Spider 3 · 2 docs</div>
+    </div>
+  </div>
+
+  <h2>Lo que tiene que hacer el usuario hoy</h2>
+  <div class="section problem">
+    <div class="flow">
+      <div class="click-step"><span class="num">1</span>Expandir spider 1</div>
+      <span class="arrow">→</span>
+      <div class="click-step"><span class="num">2</span>Clic punto A (ver N°)</div>
+      <span class="arrow">→</span>
+      <div class="click-step"><span class="num">3</span>Buscar en acordeón</div>
+      <span class="arrow">→</span>
+      <div class="click-step"><span class="num">4</span>Marcar checkbox</div>
+    </div>
+    <div class="flow">
+      <div class="click-step"><span class="num">5</span>Clic punto B (ver N°)</div>
+      <span class="arrow">→</span>
+      <div class="click-step"><span class="num">6</span>Buscar en acordeón</div>
+      <span class="arrow">→</span>
+      <div class="click-step"><span class="num">7</span>Marcar checkbox</div>
+      <span class="arrow">→</span>
+      <div class="click-step">…y así con los otros 2 spiders</div>
+    </div>
+    <p style="margin-top:15px;"><strong>Resultado:</strong> ~<strong>15 clics</strong> + scroll + carga cognitiva para correlacionar cada punto con su fila en la tabla. El acordeón trajo velocidad, pero los spiders la anulan cuando el flujo empieza en el mapa.</p>
+  </div>
+
+  <h2>Lo que queremos</h2>
+  <div class="section" style="background:#f0fff4; border-left-color:#38a169;">
+    <p>Del mapa al <strong>Mover</strong> en <strong>3 clics o menos</strong>, sin perder el mental model del spider ni romper el flujo actual.</p>
+  </div>
+</div>
+
+<!-- SLIDE 4: ALTERNATIVA A -->
+<div class="slide">
+  <div class="slide-header">
+    <h1>3 · Alternativa A — Selección directa del cluster</h1>
+    <p class="subtitle"><span class="badge a">Recomendada</span> Clic en spider = marcar todos sus docs + auto-sync con acordeón</p>
+  </div>
+
+  <div class="section alt-a">
+    <h3>Cómo funciona</h3>
+    <ul>
+      <li><strong>Clic simple</strong> sobre el cluster: comportamiento actual (expande en radio). Nada cambia.</li>
+      <li><strong>Alt + clic</strong> (o ícono ➕ dentro del cluster): marca <em>todos</em> los documentos del cluster en el acordeón automáticamente.</li>
+      <li>El acordeón se auto-expande sobre los vehículos involucrados y hace scroll al primer item.</li>
+      <li><strong>Shift + Alt + clic</strong>: agrega un cluster más a la selección existente (multi-spider).</li>
+      <li>El usuario ya ve los checkboxes marcados → elige "Ruta destino" → <strong>Mover</strong>.</li>
+    </ul>
+
+    <h3>Secuencia visual — De 15+ clics a 4</h3>
+    <div class="frame-sequence">
+
+      <!-- Frame 1: Antes -->
+      <div class="frame">
+        <div class="frame-label">Frame 1 · Antes</div>
+        <div class="frame-title">Mapa con 3 spiders. Acordeón sin selección.</div>
+        <svg viewBox="0 0 340 200" xmlns="http://www.w3.org/2000/svg">
+          <rect width="340" height="200" fill="#ffffff"/>
+          <rect x="0" y="0" width="200" height="200" fill="#e6efe3"/>
+          <path d="M -5 150 Q 60 140, 100 160 T 210 155" stroke="#9cc4d6" stroke-width="5" fill="none" opacity="0.8"/>
+          <path d="M 0 70 Q 80 50, 140 80 T 205 90" stroke="#c8ccc6" stroke-width="3" fill="none"/>
+          <path d="M 40 0 Q 45 100, 30 200" stroke="#c8ccc6" stroke-width="2" fill="none"/>
+          <path d="M 100 0 L 130 200" stroke="#c8ccc6" stroke-width="2" fill="none"/>
+          <!-- Spiders -->
+          <g transform="translate(55,55)"><circle r="16" fill="none" stroke="#4a5568" stroke-dasharray="2,2"/><circle r="12" fill="#e53e3e" stroke="white" stroke-width="2"/><text y="4" text-anchor="middle" fill="white" font-size="11" font-weight="700">2</text></g>
+          <g transform="translate(125,100)"><circle r="16" fill="none" stroke="#4a5568" stroke-dasharray="2,2"/><circle r="12" fill="#e53e3e" stroke="white" stroke-width="2"/><text y="4" text-anchor="middle" fill="white" font-size="11" font-weight="700">2</text></g>
+          <g transform="translate(165,150)"><circle r="16" fill="none" stroke="#4a5568" stroke-dasharray="2,2"/><circle r="12" fill="#e53e3e" stroke="white" stroke-width="2"/><text y="4" text-anchor="middle" fill="white" font-size="11" font-weight="700">2</text></g>
+          <!-- Accordion -->
+          <rect x="210" y="0" width="130" height="200" fill="#ffffff" stroke="#cbd5e0"/>
+          <rect x="210" y="0" width="130" height="22" fill="#2b6cb0"/>
+          <text x="275" y="15" text-anchor="middle" fill="white" font-size="9" font-weight="600">Rutas propuestas</text>
+          <rect x="215" y="28" width="120" height="16" fill="#f7fafc" stroke="#e2e8f0"/>
+          <text x="220" y="39" fill="#2d3748" font-size="8">▶ Tapia · Camión 15</text>
+          <rect x="215" y="47" width="120" height="16" fill="#f7fafc" stroke="#e2e8f0"/>
+          <text x="220" y="58" fill="#2d3748" font-size="8">▶ Silva · SRPS-31</text>
+          <rect x="215" y="66" width="120" height="16" fill="#f7fafc" stroke="#e2e8f0"/>
+          <text x="220" y="77" fill="#2d3748" font-size="8">▶ Díaz · HHCD-45</text>
+          <rect x="215" y="170" width="120" height="22" fill="#e2e8f0" rx="4"/>
+          <text x="275" y="185" text-anchor="middle" fill="#a0aec0" font-size="10" font-weight="600">Mover (0)</text>
+        </svg>
+        <div class="frame-caption">0 documentos seleccionados. El mapa tiene 6 puntos ocultos en 3 spiders.</div>
+      </div>
+
+      <!-- Frame 2: Acción -->
+      <div class="frame highlight">
+        <div class="frame-label">Frame 2 · Acción</div>
+        <div class="frame-title"><span class="kbd">Alt</span> + clic en spider 1</div>
+        <svg viewBox="0 0 340 200" xmlns="http://www.w3.org/2000/svg">
+          <rect width="340" height="200" fill="#ffffff"/>
+          <rect x="0" y="0" width="200" height="200" fill="#e6efe3"/>
+          <path d="M -5 150 Q 60 140, 100 160 T 210 155" stroke="#9cc4d6" stroke-width="5" fill="none" opacity="0.8"/>
+          <path d="M 0 70 Q 80 50, 140 80 T 205 90" stroke="#c8ccc6" stroke-width="3" fill="none"/>
+          <path d="M 40 0 Q 45 100, 30 200" stroke="#c8ccc6" stroke-width="2" fill="none"/>
+          <path d="M 100 0 L 130 200" stroke="#c8ccc6" stroke-width="2" fill="none"/>
+          <!-- Yellow glow on spider 1 -->
+          <circle cx="55" cy="55" r="20" fill="#f6e05e" opacity="0.35"/>
+          <circle cx="55" cy="55" r="20" fill="none" stroke="#f6e05e" stroke-width="3"/>
+          <!-- Spiders -->
+          <g transform="translate(55,55)"><circle r="16" fill="none" stroke="#4a5568" stroke-dasharray="2,2"/><circle r="12" fill="#e53e3e" stroke="white" stroke-width="2"/><text y="4" text-anchor="middle" fill="white" font-size="11" font-weight="700">2</text></g>
+          <g transform="translate(125,100)"><circle r="16" fill="none" stroke="#4a5568" stroke-dasharray="2,2"/><circle r="12" fill="#e53e3e" stroke="white" stroke-width="2"/><text y="4" text-anchor="middle" fill="white" font-size="11" font-weight="700">2</text></g>
+          <g transform="translate(165,150)"><circle r="16" fill="none" stroke="#4a5568" stroke-dasharray="2,2"/><circle r="12" fill="#e53e3e" stroke="white" stroke-width="2"/><text y="4" text-anchor="middle" fill="white" font-size="11" font-weight="700">2</text></g>
+          <!-- Cursor -->
+          <g transform="translate(66,48)"><path d="M 0 0 L 0 12 L 4 9 L 7 15 L 9 14 L 6 8 L 11 8 Z" fill="white" stroke="#2d3748" stroke-width="1"/></g>
+          <!-- Alt key callout -->
+          <g>
+            <line x1="78" y1="40" x2="100" y2="28" stroke="#d69e2e" stroke-width="1.5"/>
+            <rect x="100" y="20" width="60" height="16" fill="#fffff0" stroke="#d69e2e" rx="3"/>
+            <text x="130" y="31" text-anchor="middle" fill="#744210" font-size="9" font-weight="700">Alt + clic</text>
+          </g>
+          <!-- Accordion - Tapia expanded -->
+          <rect x="210" y="0" width="130" height="200" fill="#ffffff" stroke="#cbd5e0"/>
+          <rect x="210" y="0" width="130" height="22" fill="#2b6cb0"/>
+          <text x="275" y="15" text-anchor="middle" fill="white" font-size="9" font-weight="600">Rutas propuestas</text>
+          <!-- Tapia expanded with 2 checked docs -->
+          <rect x="215" y="28" width="120" height="16" fill="#ebf8ff" stroke="#90cdf4"/>
+          <text x="220" y="39" fill="#2b6cb0" font-size="8" font-weight="600">▼ Tapia · Camión 15</text>
+          <rect x="220" y="46" width="9" height="9" fill="#3182ce"/>
+          <path d="M 222 50 L 224 52 L 228 48" stroke="white" stroke-width="1.5" fill="none"/>
+          <text x="232" y="54" fill="#4a5568" font-size="7">N°1955220 · $10k</text>
+          <rect x="220" y="58" width="9" height="9" fill="#3182ce"/>
+          <path d="M 222 62 L 224 64 L 228 60" stroke="white" stroke-width="1.5" fill="none"/>
+          <text x="232" y="66" fill="#4a5568" font-size="7">N°1955284 · $120k</text>
+          <!-- Others collapsed -->
+          <rect x="215" y="74" width="120" height="16" fill="#f7fafc" stroke="#e2e8f0"/>
+          <text x="220" y="85" fill="#2d3748" font-size="8">▶ Silva · SRPS-31</text>
+          <rect x="215" y="93" width="120" height="16" fill="#f7fafc" stroke="#e2e8f0"/>
+          <text x="220" y="104" fill="#2d3748" font-size="8">▶ Díaz · HHCD-45</text>
+          <!-- Move button (active) -->
+          <rect x="215" y="170" width="120" height="22" fill="#3182ce" rx="4"/>
+          <text x="275" y="185" text-anchor="middle" fill="white" font-size="10" font-weight="700">Mover (2)</text>
+        </svg>
+        <div class="frame-caption">Spider 1 se resalta. Acordeón auto-expande Tapia y marca sus 2 docs.</div>
+      </div>
+
+      <!-- Frame 3: Después -->
+      <div class="frame">
+        <div class="frame-label">Frame 3 · Después</div>
+        <div class="frame-title">+ <span class="kbd gray">Shift</span> para spiders 2 y 3 · listo para Mover</div>
+        <svg viewBox="0 0 340 200" xmlns="http://www.w3.org/2000/svg">
+          <rect width="340" height="200" fill="#ffffff"/>
+          <rect x="0" y="0" width="200" height="200" fill="#e6efe3"/>
+          <path d="M -5 150 Q 60 140, 100 160 T 210 155" stroke="#9cc4d6" stroke-width="5" fill="none" opacity="0.8"/>
+          <path d="M 0 70 Q 80 50, 140 80 T 205 90" stroke="#c8ccc6" stroke-width="3" fill="none"/>
+          <path d="M 40 0 Q 45 100, 30 200" stroke="#c8ccc6" stroke-width="2" fill="none"/>
+          <path d="M 100 0 L 130 200" stroke="#c8ccc6" stroke-width="2" fill="none"/>
+          <!-- All 3 spiders highlighted -->
+          <circle cx="55" cy="55" r="20" fill="#f6e05e" opacity="0.35"/>
+          <circle cx="55" cy="55" r="20" fill="none" stroke="#f6e05e" stroke-width="3"/>
+          <circle cx="125" cy="100" r="20" fill="#f6e05e" opacity="0.35"/>
+          <circle cx="125" cy="100" r="20" fill="none" stroke="#f6e05e" stroke-width="3"/>
+          <circle cx="165" cy="150" r="20" fill="#f6e05e" opacity="0.35"/>
+          <circle cx="165" cy="150" r="20" fill="none" stroke="#f6e05e" stroke-width="3"/>
+          <g transform="translate(55,55)"><circle r="16" fill="none" stroke="#4a5568" stroke-dasharray="2,2"/><circle r="12" fill="#e53e3e" stroke="white" stroke-width="2"/><text y="4" text-anchor="middle" fill="white" font-size="11" font-weight="700">2</text></g>
+          <g transform="translate(125,100)"><circle r="16" fill="none" stroke="#4a5568" stroke-dasharray="2,2"/><circle r="12" fill="#e53e3e" stroke="white" stroke-width="2"/><text y="4" text-anchor="middle" fill="white" font-size="11" font-weight="700">2</text></g>
+          <g transform="translate(165,150)"><circle r="16" fill="none" stroke="#4a5568" stroke-dasharray="2,2"/><circle r="12" fill="#e53e3e" stroke="white" stroke-width="2"/><text y="4" text-anchor="middle" fill="white" font-size="11" font-weight="700">2</text></g>
+          <!-- Accordion fully populated -->
+          <rect x="210" y="0" width="130" height="200" fill="#ffffff" stroke="#cbd5e0"/>
+          <rect x="210" y="0" width="130" height="22" fill="#2b6cb0"/>
+          <text x="275" y="15" text-anchor="middle" fill="white" font-size="9" font-weight="600">Rutas propuestas</text>
+          <!-- Tapia -->
+          <rect x="215" y="26" width="120" height="13" fill="#ebf8ff" stroke="#90cdf4"/>
+          <text x="220" y="35" fill="#2b6cb0" font-size="7" font-weight="600">▼ Tapia · Camión 15</text>
+          <rect x="220" y="40" width="7" height="7" fill="#3182ce"/><path d="M 221 43 L 223 45 L 226 42" stroke="white" stroke-width="1" fill="none"/>
+          <text x="230" y="46" fill="#4a5568" font-size="6">N°1955220 · $10k</text>
+          <rect x="220" y="49" width="7" height="7" fill="#3182ce"/><path d="M 221 52 L 223 54 L 226 51" stroke="white" stroke-width="1" fill="none"/>
+          <text x="230" y="55" fill="#4a5568" font-size="6">N°1955284 · $120k</text>
+          <!-- Silva -->
+          <rect x="215" y="60" width="120" height="13" fill="#ebf8ff" stroke="#90cdf4"/>
+          <text x="220" y="69" fill="#2b6cb0" font-size="7" font-weight="600">▼ Silva · SRPS-31</text>
+          <rect x="220" y="74" width="7" height="7" fill="#3182ce"/><path d="M 221 77 L 223 79 L 226 76" stroke="white" stroke-width="1" fill="none"/>
+          <text x="230" y="80" fill="#4a5568" font-size="6">N°1955291 · $45k</text>
+          <rect x="220" y="83" width="7" height="7" fill="#3182ce"/><path d="M 221 86 L 223 88 L 226 85" stroke="white" stroke-width="1" fill="none"/>
+          <text x="230" y="89" fill="#4a5568" font-size="6">N°1955302 · $78k</text>
+          <!-- Díaz -->
+          <rect x="215" y="94" width="120" height="13" fill="#ebf8ff" stroke="#90cdf4"/>
+          <text x="220" y="103" fill="#2b6cb0" font-size="7" font-weight="600">▼ Díaz · HHCD-45</text>
+          <rect x="220" y="108" width="7" height="7" fill="#3182ce"/><path d="M 221 111 L 223 113 L 226 110" stroke="white" stroke-width="1" fill="none"/>
+          <text x="230" y="114" fill="#4a5568" font-size="6">N°1955317 · $33k</text>
+          <rect x="220" y="117" width="7" height="7" fill="#3182ce"/><path d="M 221 120 L 223 122 L 226 119" stroke="white" stroke-width="1" fill="none"/>
+          <text x="230" y="123" fill="#4a5568" font-size="6">N°1955341 · $92k</text>
+          <!-- Route destino dropdown -->
+          <rect x="215" y="135" width="120" height="15" fill="white" stroke="#cbd5e0" rx="2"/>
+          <text x="220" y="145" fill="#2d3748" font-size="7">Ruta destino: Silva ▾</text>
+          <!-- Move button active -->
+          <rect x="215" y="170" width="120" height="22" fill="#3182ce" rx="4"/>
+          <text x="275" y="185" text-anchor="middle" fill="white" font-size="10" font-weight="700">Mover (6) →</text>
+        </svg>
+        <div class="frame-caption">Los 6 docs quedan marcados. El usuario solo elige destino y hace clic en <strong>Mover</strong>.</div>
+      </div>
+
+    </div>
+    <p style="margin-top:12px;"><strong>De 15+ clics a 4.</strong> Cero búsqueda manual en la tabla.</p>
+
+    <div class="three-col" style="margin-top:20px;">
+      <div class="card">
+        <h4>Latencia</h4>
+        <p>Sin impacto. Solo lectura de features del layer + actualización de Sets existentes.</p>
+      </div>
+      <div class="card">
+        <h4>Complejidad</h4>
+        <p><span class="badge mid">Media</span> Reusa infra ya presente: <code>mLayerSelection</code>, <code>mSelectedDocIdxs</code>, <code>mExpandedAccordionKeys</code>.</p>
+      </div>
+      <div class="card">
+        <h4>Riesgo</h4>
+        <p><span class="badge low">Bajo</span> No rompe el comportamiento actual (clic simple sigue expandiendo el spider).</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 5: ALTERNATIVA B -->
+<div class="slide">
+  <div class="slide-header">
+    <h1>4 · Alternativa B — Tooltip enriquecido en el spider</h1>
+    <p class="subtitle"><span class="badge b">Complementaria</span> Ver y mover los docs sin pasar por el acordeón</p>
+  </div>
+
+  <div class="section alt-b">
+    <h3>Cómo funciona</h3>
+    <ul>
+      <li>Al hacer <strong>hover</strong> sobre un cluster, aparece un popover con la lista de documentos: N° doc, cliente, monto, vehículo actual.</li>
+      <li>Checkboxes dentro del popover, sincronizados con la selección del acordeón.</li>
+      <li>Footer del popover con dropdown "Ruta destino" + botón <strong>Mover estos N</strong>, sin ir a la tabla.</li>
+    </ul>
+
+    <h3>Secuencia visual — Mover sin tocar la tabla</h3>
+    <div class="frame-sequence">
+
+      <!-- Frame 1: Antes -->
+      <div class="frame">
+        <div class="frame-label">Frame 1 · Antes</div>
+        <div class="frame-title">Mapa con spider. Acordeón dormido.</div>
+        <svg viewBox="0 0 340 200" xmlns="http://www.w3.org/2000/svg">
+          <rect width="340" height="200" fill="#ffffff"/>
+          <rect x="0" y="0" width="200" height="200" fill="#e6efe3"/>
+          <path d="M -5 150 Q 60 140, 100 160 T 210 155" stroke="#9cc4d6" stroke-width="5" fill="none" opacity="0.8"/>
+          <path d="M 0 70 Q 80 50, 140 80 T 205 90" stroke="#c8ccc6" stroke-width="3" fill="none"/>
+          <path d="M 40 0 Q 45 100, 30 200" stroke="#c8ccc6" stroke-width="2" fill="none"/>
+          <g transform="translate(70,80)"><circle r="16" fill="none" stroke="#4a5568" stroke-dasharray="2,2"/><circle r="12" fill="#e53e3e" stroke="white" stroke-width="2"/><text y="4" text-anchor="middle" fill="white" font-size="11" font-weight="700">3</text></g>
+          <rect x="210" y="0" width="130" height="200" fill="#ffffff" stroke="#cbd5e0"/>
+          <rect x="210" y="0" width="130" height="22" fill="#2b6cb0"/>
+          <text x="275" y="15" text-anchor="middle" fill="white" font-size="9" font-weight="600">Rutas propuestas</text>
+          <rect x="215" y="28" width="120" height="16" fill="#f7fafc" stroke="#e2e8f0"/>
+          <text x="220" y="39" fill="#2d3748" font-size="8">▶ Tapia · Camión 15</text>
+          <rect x="215" y="47" width="120" height="16" fill="#f7fafc" stroke="#e2e8f0"/>
+          <text x="220" y="58" fill="#2d3748" font-size="8">▶ Silva · SRPS-31</text>
+          <rect x="215" y="66" width="120" height="16" fill="#f7fafc" stroke="#e2e8f0"/>
+          <text x="220" y="77" fill="#2d3748" font-size="8">▶ Díaz · HHCD-45</text>
+          <rect x="215" y="170" width="120" height="22" fill="#e2e8f0" rx="4"/>
+          <text x="275" y="185" text-anchor="middle" fill="#a0aec0" font-size="10" font-weight="600">Mover (0)</text>
+        </svg>
+        <div class="frame-caption">Cluster con 3 docs en el mapa. Usuario quiere moverlos a otro vehículo.</div>
+      </div>
+
+      <!-- Frame 2: Hover + popover -->
+      <div class="frame highlight">
+        <div class="frame-label">Frame 2 · Acción</div>
+        <div class="frame-title">Hover sobre el spider → popover con checkboxes y botón <strong>Mover</strong></div>
+        <svg viewBox="0 0 340 200" xmlns="http://www.w3.org/2000/svg">
+          <rect width="340" height="200" fill="#ffffff"/>
+          <rect x="0" y="0" width="200" height="200" fill="#e6efe3"/>
+          <path d="M -5 150 Q 60 140, 100 160 T 210 155" stroke="#9cc4d6" stroke-width="5" fill="none" opacity="0.8"/>
+          <path d="M 0 70 Q 80 50, 140 80 T 205 90" stroke="#c8ccc6" stroke-width="3" fill="none"/>
+          <path d="M 40 0 Q 45 100, 30 200" stroke="#c8ccc6" stroke-width="2" fill="none"/>
+          <g transform="translate(70,80)"><circle r="16" fill="none" stroke="#4a5568" stroke-dasharray="2,2"/><circle r="12" fill="#e53e3e" stroke="white" stroke-width="2"/><text y="4" text-anchor="middle" fill="white" font-size="11" font-weight="700">3</text></g>
+          <!-- Cursor hovering -->
+          <g transform="translate(78,72)"><path d="M 0 0 L 0 12 L 4 9 L 7 15 L 9 14 L 6 8 L 11 8 Z" fill="white" stroke="#2d3748" stroke-width="1"/></g>
+          <!-- Popover shadow -->
+          <rect x="92" y="30" width="118" height="140" fill="black" opacity="0.1" rx="4" transform="translate(2,2)"/>
+          <!-- Popover -->
+          <rect x="92" y="30" width="118" height="140" fill="white" stroke="#3182ce" stroke-width="1.5" rx="4"/>
+          <!-- Popover pointer -->
+          <path d="M 92 50 L 84 56 L 92 62 Z" fill="white" stroke="#3182ce" stroke-width="1.5"/>
+          <rect x="92" y="30" width="118" height="18" fill="#ebf8ff" rx="3"/>
+          <text x="97" y="42" fill="#2b6cb0" font-size="8" font-weight="700">Cluster · 3 documentos</text>
+          <!-- Doc rows with checkboxes -->
+          <rect x="97" y="54" width="8" height="8" fill="#3182ce"/><path d="M 98 58 L 100 60 L 104 56" stroke="white" stroke-width="1.2" fill="none"/>
+          <text x="108" y="61" fill="#2d3748" font-size="7">N°1955220 · Tapia</text>
+          <text x="108" y="69" fill="#718096" font-size="6">$10.019</text>
+          <rect x="97" y="74" width="8" height="8" fill="#3182ce"/><path d="M 98 78 L 100 80 L 104 76" stroke="white" stroke-width="1.2" fill="none"/>
+          <text x="108" y="81" fill="#2d3748" font-size="7">N°1955284 · Tapia</text>
+          <text x="108" y="89" fill="#718096" font-size="6">$120.369</text>
+          <rect x="97" y="94" width="8" height="8" fill="#3182ce"/><path d="M 98 98 L 100 100 L 104 96" stroke="white" stroke-width="1.2" fill="none"/>
+          <text x="108" y="101" fill="#2d3748" font-size="7">N°1955291 · Silva</text>
+          <text x="108" y="109" fill="#718096" font-size="6">$45.200</text>
+          <!-- Dropdown -->
+          <rect x="97" y="120" width="108" height="14" fill="white" stroke="#cbd5e0" rx="2"/>
+          <text x="101" y="130" fill="#2d3748" font-size="7">Ruta destino: Díaz ▾</text>
+          <!-- Mover button -->
+          <rect x="97" y="140" width="108" height="20" fill="#38a169" rx="3"/>
+          <text x="151" y="153" text-anchor="middle" fill="white" font-size="9" font-weight="700">Mover estos 3 →</text>
+          <!-- Accordion -->
+          <rect x="210" y="0" width="130" height="200" fill="#ffffff" stroke="#cbd5e0"/>
+          <rect x="210" y="0" width="130" height="22" fill="#2b6cb0"/>
+          <text x="275" y="15" text-anchor="middle" fill="white" font-size="9" font-weight="600">Rutas propuestas</text>
+          <rect x="215" y="28" width="120" height="16" fill="#f7fafc" stroke="#e2e8f0"/>
+          <text x="220" y="39" fill="#2d3748" font-size="8">▶ Tapia · Camión 15</text>
+          <rect x="215" y="47" width="120" height="16" fill="#f7fafc" stroke="#e2e8f0"/>
+          <text x="220" y="58" fill="#2d3748" font-size="8">▶ Silva · SRPS-31</text>
+          <rect x="215" y="66" width="120" height="16" fill="#f7fafc" stroke="#e2e8f0"/>
+          <text x="220" y="77" fill="#2d3748" font-size="8">▶ Díaz · HHCD-45</text>
+        </svg>
+        <div class="frame-caption">Todo el flujo sucede en el popover: ver · marcar · elegir destino · mover.</div>
+      </div>
+
+      <!-- Frame 3: Éxito -->
+      <div class="frame">
+        <div class="frame-label">Frame 3 · Después</div>
+        <div class="frame-title">Confirmación en sitio. Puntos del mapa ya re-coloreados.</div>
+        <svg viewBox="0 0 340 200" xmlns="http://www.w3.org/2000/svg">
+          <rect width="340" height="200" fill="#ffffff"/>
+          <rect x="0" y="0" width="200" height="200" fill="#e6efe3"/>
+          <path d="M -5 150 Q 60 140, 100 160 T 210 155" stroke="#9cc4d6" stroke-width="5" fill="none" opacity="0.8"/>
+          <path d="M 0 70 Q 80 50, 140 80 T 205 90" stroke="#c8ccc6" stroke-width="3" fill="none"/>
+          <path d="M 40 0 Q 45 100, 30 200" stroke="#c8ccc6" stroke-width="2" fill="none"/>
+          <!-- Spider ahora naranja (color nuevo vehículo Díaz) -->
+          <g transform="translate(70,80)"><circle r="16" fill="none" stroke="#4a5568" stroke-dasharray="2,2"/><circle r="12" fill="#ed8936" stroke="white" stroke-width="2"/><text y="4" text-anchor="middle" fill="white" font-size="11" font-weight="700">3</text></g>
+          <!-- Toast confirmación -->
+          <g>
+            <rect x="10" y="10" width="180" height="24" fill="#38a169" rx="4"/>
+            <circle cx="24" cy="22" r="6" fill="white"/>
+            <path d="M 21 22 L 23 24 L 28 20" stroke="#38a169" stroke-width="2" fill="none"/>
+            <text x="36" y="26" fill="white" font-size="9" font-weight="600">3 documentos movidos a Díaz</text>
+          </g>
+          <!-- Accordion -->
+          <rect x="210" y="0" width="130" height="200" fill="#ffffff" stroke="#cbd5e0"/>
+          <rect x="210" y="0" width="130" height="22" fill="#2b6cb0"/>
+          <text x="275" y="15" text-anchor="middle" fill="white" font-size="9" font-weight="600">Rutas propuestas</text>
+          <rect x="215" y="28" width="120" height="16" fill="#f7fafc" stroke="#e2e8f0"/>
+          <text x="220" y="39" fill="#2d3748" font-size="8">▶ Tapia · Camión 15</text>
+          <rect x="215" y="47" width="120" height="16" fill="#f7fafc" stroke="#e2e8f0"/>
+          <text x="220" y="58" fill="#2d3748" font-size="8">▶ Silva · SRPS-31</text>
+          <!-- Díaz ahora con +3 docs -->
+          <rect x="215" y="66" width="120" height="16" fill="#fffaf0" stroke="#fbd38d"/>
+          <text x="220" y="77" fill="#c05621" font-size="8" font-weight="700">▶ Díaz · HHCD-45  +3</text>
+          <rect x="215" y="170" width="120" height="22" fill="#e2e8f0" rx="4"/>
+          <text x="275" y="185" text-anchor="middle" fill="#a0aec0" font-size="10" font-weight="600">Mover (0)</text>
+        </svg>
+        <div class="frame-caption">Operación completa sin abrir ni una fila del acordeón.</div>
+      </div>
+
+    </div>
+    <p style="margin-top:12px;"><strong>De 15+ a 2-3</strong> si es un solo spider. Ideal para micro-operaciones rápidas.</p>
+
+    <div class="three-col" style="margin-top:20px;">
+      <div class="card">
+        <h4>Fortalezas</h4>
+        <p>No requiere ir al acordeón. Mantiene la mirada en el mapa.</p>
+      </div>
+      <div class="card">
+        <h4>Limitación</h4>
+        <p>Con clusters de &gt;10 docs el popover se satura. Y duplica lógica del acordeón.</p>
+      </div>
+      <div class="card">
+        <h4>Complejidad</h4>
+        <p><span class="badge low">Baja</span> Popover HTML + reusar estilo de <code>s-modal-option</code>.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 6: ALTERNATIVA C -->
+<div class="slide">
+  <div class="slide-header">
+    <h1>5 · Alternativa C — Selección por área</h1>
+    <p class="subtitle"><span class="badge c">Post-MVP</span> Lazo / rectángulo sobre el mapa para selecciones masivas</p>
+  </div>
+
+  <div class="section alt-c">
+    <h3>Cómo funciona</h3>
+    <ul>
+      <li>Botón en la barra del mapa: <strong>Modo selección por área</strong>.</li>
+      <li>El usuario dibuja un rectángulo o polígono sobre el mapa.</li>
+      <li>Todos los puntos dentro quedan seleccionados automáticamente en el acordeón.</li>
+      <li>Funciona independiente de si hay spiders o no: resuelve también el caso de selecciones por zona geográfica amplia.</li>
+    </ul>
+
+    <h3>Secuencia visual — Un arrastre para decenas de docs</h3>
+    <div class="frame-sequence">
+
+      <!-- Frame 1: Antes con toolbar -->
+      <div class="frame">
+        <div class="frame-label">Frame 1 · Antes</div>
+        <div class="frame-title">Activar modo <strong>Selección por área</strong> desde la toolbar</div>
+        <svg viewBox="0 0 340 200" xmlns="http://www.w3.org/2000/svg">
+          <rect width="340" height="200" fill="#ffffff"/>
+          <rect x="0" y="0" width="200" height="200" fill="#e6efe3"/>
+          <path d="M -5 150 Q 60 140, 100 160 T 210 155" stroke="#9cc4d6" stroke-width="5" fill="none" opacity="0.8"/>
+          <path d="M 0 70 Q 80 50, 140 80 T 205 90" stroke="#c8ccc6" stroke-width="3" fill="none"/>
+          <path d="M 40 0 Q 45 100, 30 200" stroke="#c8ccc6" stroke-width="2" fill="none"/>
+          <!-- Toolbar sobre el mapa -->
+          <rect x="5" y="5" width="90" height="18" fill="white" stroke="#cbd5e0" rx="3"/>
+          <rect x="7" y="7" width="14" height="14" fill="white" stroke="#cbd5e0"/>
+          <text x="15" y="17" text-anchor="middle" fill="#4a5568" font-size="10">+</text>
+          <rect x="23" y="7" width="14" height="14" fill="white" stroke="#cbd5e0"/>
+          <text x="30" y="17" text-anchor="middle" fill="#4a5568" font-size="10">-</text>
+          <!-- Botón lasso HIGHLIGHTED -->
+          <rect x="39" y="7" width="14" height="14" fill="#3182ce" stroke="#2b6cb0"/>
+          <rect x="42" y="10" width="8" height="8" fill="none" stroke="white" stroke-width="1" stroke-dasharray="2,1"/>
+          <!-- Arrow to lasso button -->
+          <g>
+            <line x1="46" y1="30" x2="46" y2="40" stroke="#d69e2e" stroke-width="1.5"/>
+            <polygon points="43,28 46,23 49,28" fill="#d69e2e"/>
+            <rect x="18" y="40" width="78" height="14" fill="#fffff0" stroke="#d69e2e" rx="3"/>
+            <text x="57" y="50" text-anchor="middle" fill="#744210" font-size="8" font-weight="700">Selección por área</text>
+          </g>
+          <!-- Varios spiders y puntos -->
+          <g transform="translate(60,90)"><circle r="16" fill="none" stroke="#4a5568" stroke-dasharray="2,2"/><circle r="12" fill="#e53e3e" stroke="white" stroke-width="2"/><text y="4" text-anchor="middle" fill="white" font-size="11" font-weight="700">2</text></g>
+          <g transform="translate(120,110)"><circle r="16" fill="none" stroke="#4a5568" stroke-dasharray="2,2"/><circle r="12" fill="#e53e3e" stroke="white" stroke-width="2"/><text y="4" text-anchor="middle" fill="white" font-size="11" font-weight="700">3</text></g>
+          <g transform="translate(160,80)"><circle r="16" fill="none" stroke="#4a5568" stroke-dasharray="2,2"/><circle r="12" fill="#e53e3e" stroke="white" stroke-width="2"/><text y="4" text-anchor="middle" fill="white" font-size="11" font-weight="700">2</text></g>
+          <circle cx="90" cy="140" r="7" fill="#e53e3e" stroke="white" stroke-width="1.5"/>
+          <circle cx="140" cy="155" r="7" fill="#e53e3e" stroke="white" stroke-width="1.5"/>
+          <circle cx="175" cy="130" r="7" fill="#e53e3e" stroke="white" stroke-width="1.5"/>
+          <!-- Accordion -->
+          <rect x="210" y="0" width="130" height="200" fill="#ffffff" stroke="#cbd5e0"/>
+          <rect x="210" y="0" width="130" height="22" fill="#2b6cb0"/>
+          <text x="275" y="15" text-anchor="middle" fill="white" font-size="9" font-weight="600">Rutas propuestas</text>
+          <rect x="215" y="28" width="120" height="16" fill="#f7fafc" stroke="#e2e8f0"/>
+          <text x="220" y="39" fill="#2d3748" font-size="8">▶ Tapia · Camión 15</text>
+          <rect x="215" y="47" width="120" height="16" fill="#f7fafc" stroke="#e2e8f0"/>
+          <text x="220" y="58" fill="#2d3748" font-size="8">▶ Silva · SRPS-31</text>
+          <rect x="215" y="66" width="120" height="16" fill="#f7fafc" stroke="#e2e8f0"/>
+          <text x="220" y="77" fill="#2d3748" font-size="8">▶ Díaz · HHCD-45</text>
+          <rect x="215" y="170" width="120" height="22" fill="#e2e8f0" rx="4"/>
+          <text x="275" y="185" text-anchor="middle" fill="#a0aec0" font-size="10" font-weight="600">Mover (0)</text>
+        </svg>
+        <div class="frame-caption">Botón de la toolbar activa el modo. El cursor se transforma en cruz.</div>
+      </div>
+
+      <!-- Frame 2: Dibujando rectángulo -->
+      <div class="frame highlight">
+        <div class="frame-label">Frame 2 · Acción</div>
+        <div class="frame-title">El usuario arrastra un rectángulo sobre la zona</div>
+        <svg viewBox="0 0 340 200" xmlns="http://www.w3.org/2000/svg">
+          <rect width="340" height="200" fill="#ffffff"/>
+          <rect x="0" y="0" width="200" height="200" fill="#e6efe3"/>
+          <path d="M -5 150 Q 60 140, 100 160 T 210 155" stroke="#9cc4d6" stroke-width="5" fill="none" opacity="0.8"/>
+          <path d="M 0 70 Q 80 50, 140 80 T 205 90" stroke="#c8ccc6" stroke-width="3" fill="none"/>
+          <path d="M 40 0 Q 45 100, 30 200" stroke="#c8ccc6" stroke-width="2" fill="none"/>
+          <!-- Rectángulo de selección -->
+          <rect x="40" y="60" width="150" height="100" fill="#3182ce" fill-opacity="0.12" stroke="#3182ce" stroke-width="1.5" stroke-dasharray="4,3"/>
+          <!-- Spiders -->
+          <g transform="translate(60,90)"><circle r="16" fill="none" stroke="#4a5568" stroke-dasharray="2,2"/><circle r="12" fill="#e53e3e" stroke="white" stroke-width="2"/><text y="4" text-anchor="middle" fill="white" font-size="11" font-weight="700">2</text></g>
+          <g transform="translate(120,110)"><circle r="16" fill="none" stroke="#4a5568" stroke-dasharray="2,2"/><circle r="12" fill="#e53e3e" stroke="white" stroke-width="2"/><text y="4" text-anchor="middle" fill="white" font-size="11" font-weight="700">3</text></g>
+          <g transform="translate(160,80)"><circle r="16" fill="none" stroke="#4a5568" stroke-dasharray="2,2"/><circle r="12" fill="#e53e3e" stroke="white" stroke-width="2"/><text y="4" text-anchor="middle" fill="white" font-size="11" font-weight="700">2</text></g>
+          <circle cx="90" cy="140" r="7" fill="#e53e3e" stroke="white" stroke-width="1.5"/>
+          <circle cx="140" cy="155" r="7" fill="#e53e3e" stroke="white" stroke-width="1.5"/>
+          <circle cx="175" cy="130" r="7" fill="#e53e3e" stroke="white" stroke-width="1.5"/>
+          <!-- Cursor crosshair -->
+          <g transform="translate(185,155)" stroke="#2d3748" stroke-width="1.2" fill="none">
+            <line x1="-5" y1="0" x2="5" y2="0"/>
+            <line x1="0" y1="-5" x2="0" y2="5"/>
+          </g>
+          <!-- Counter floating -->
+          <g>
+            <rect x="45" y="63" width="48" height="13" fill="#3182ce" rx="2"/>
+            <text x="69" y="72" text-anchor="middle" fill="white" font-size="8" font-weight="700">10 docs</text>
+          </g>
+          <!-- Accordion -->
+          <rect x="210" y="0" width="130" height="200" fill="#ffffff" stroke="#cbd5e0"/>
+          <rect x="210" y="0" width="130" height="22" fill="#2b6cb0"/>
+          <text x="275" y="15" text-anchor="middle" fill="white" font-size="9" font-weight="600">Rutas propuestas</text>
+          <rect x="215" y="28" width="120" height="16" fill="#f7fafc" stroke="#e2e8f0"/>
+          <text x="220" y="39" fill="#2d3748" font-size="8">▶ Tapia · Camión 15</text>
+          <rect x="215" y="47" width="120" height="16" fill="#f7fafc" stroke="#e2e8f0"/>
+          <text x="220" y="58" fill="#2d3748" font-size="8">▶ Silva · SRPS-31</text>
+          <rect x="215" y="66" width="120" height="16" fill="#f7fafc" stroke="#e2e8f0"/>
+          <text x="220" y="77" fill="#2d3748" font-size="8">▶ Díaz · HHCD-45</text>
+          <rect x="215" y="170" width="120" height="22" fill="#e2e8f0" rx="4"/>
+          <text x="275" y="185" text-anchor="middle" fill="#a0aec0" font-size="10" font-weight="600">Mover (0)</text>
+        </svg>
+        <div class="frame-caption">Contador en vivo muestra cuántos puntos caen dentro del área.</div>
+      </div>
+
+      <!-- Frame 3: Resultado -->
+      <div class="frame">
+        <div class="frame-label">Frame 3 · Después</div>
+        <div class="frame-title">Todos los puntos del área seleccionados. Acordeón sincronizado.</div>
+        <svg viewBox="0 0 340 200" xmlns="http://www.w3.org/2000/svg">
+          <rect width="340" height="200" fill="#ffffff"/>
+          <rect x="0" y="0" width="200" height="200" fill="#e6efe3"/>
+          <path d="M -5 150 Q 60 140, 100 160 T 210 155" stroke="#9cc4d6" stroke-width="5" fill="none" opacity="0.8"/>
+          <path d="M 0 70 Q 80 50, 140 80 T 205 90" stroke="#c8ccc6" stroke-width="3" fill="none"/>
+          <path d="M 40 0 Q 45 100, 30 200" stroke="#c8ccc6" stroke-width="2" fill="none"/>
+          <!-- Rectángulo ya dibujado (sólido tenue) -->
+          <rect x="40" y="60" width="150" height="100" fill="#f6e05e" fill-opacity="0.2" stroke="#d69e2e" stroke-width="1.5"/>
+          <!-- Todos los puntos resaltados -->
+          <circle cx="60" cy="90" r="20" fill="#f6e05e" opacity="0.4"/>
+          <circle cx="120" cy="110" r="20" fill="#f6e05e" opacity="0.4"/>
+          <circle cx="160" cy="80" r="20" fill="#f6e05e" opacity="0.4"/>
+          <circle cx="90" cy="140" r="12" fill="#f6e05e" opacity="0.4"/>
+          <circle cx="140" cy="155" r="12" fill="#f6e05e" opacity="0.4"/>
+          <circle cx="175" cy="130" r="12" fill="#f6e05e" opacity="0.4"/>
+          <g transform="translate(60,90)"><circle r="16" fill="none" stroke="#4a5568" stroke-dasharray="2,2"/><circle r="12" fill="#e53e3e" stroke="white" stroke-width="2"/><text y="4" text-anchor="middle" fill="white" font-size="11" font-weight="700">2</text></g>
+          <g transform="translate(120,110)"><circle r="16" fill="none" stroke="#4a5568" stroke-dasharray="2,2"/><circle r="12" fill="#e53e3e" stroke="white" stroke-width="2"/><text y="4" text-anchor="middle" fill="white" font-size="11" font-weight="700">3</text></g>
+          <g transform="translate(160,80)"><circle r="16" fill="none" stroke="#4a5568" stroke-dasharray="2,2"/><circle r="12" fill="#e53e3e" stroke="white" stroke-width="2"/><text y="4" text-anchor="middle" fill="white" font-size="11" font-weight="700">2</text></g>
+          <circle cx="90" cy="140" r="7" fill="#e53e3e" stroke="white" stroke-width="1.5"/>
+          <circle cx="140" cy="155" r="7" fill="#e53e3e" stroke="white" stroke-width="1.5"/>
+          <circle cx="175" cy="130" r="7" fill="#e53e3e" stroke="white" stroke-width="1.5"/>
+          <!-- Accordion -->
+          <rect x="210" y="0" width="130" height="200" fill="#ffffff" stroke="#cbd5e0"/>
+          <rect x="210" y="0" width="130" height="22" fill="#2b6cb0"/>
+          <text x="275" y="15" text-anchor="middle" fill="white" font-size="9" font-weight="600">Rutas propuestas</text>
+          <!-- Todas las rutas con docs marcados -->
+          <rect x="215" y="26" width="120" height="13" fill="#ebf8ff" stroke="#90cdf4"/>
+          <text x="220" y="35" fill="#2b6cb0" font-size="7" font-weight="600">▼ Tapia · 3/3</text>
+          <rect x="220" y="40" width="7" height="7" fill="#3182ce"/><path d="M 221 43 L 223 45 L 226 42" stroke="white" stroke-width="1" fill="none"/>
+          <text x="230" y="46" fill="#4a5568" font-size="6">N°1955220</text>
+          <rect x="220" y="49" width="7" height="7" fill="#3182ce"/><path d="M 221 52 L 223 54 L 226 51" stroke="white" stroke-width="1" fill="none"/>
+          <text x="230" y="55" fill="#4a5568" font-size="6">N°1955284</text>
+          <rect x="220" y="58" width="7" height="7" fill="#3182ce"/><path d="M 221 61 L 223 63 L 226 60" stroke="white" stroke-width="1" fill="none"/>
+          <text x="230" y="64" fill="#4a5568" font-size="6">N°1955302</text>
+          <rect x="215" y="69" width="120" height="13" fill="#ebf8ff" stroke="#90cdf4"/>
+          <text x="220" y="78" fill="#2b6cb0" font-size="7" font-weight="600">▼ Silva · 4/4</text>
+          <rect x="220" y="83" width="7" height="7" fill="#3182ce"/><path d="M 221 86 L 223 88 L 226 85" stroke="white" stroke-width="1" fill="none"/>
+          <text x="230" y="89" fill="#4a5568" font-size="6">N°1955291</text>
+          <rect x="220" y="92" width="7" height="7" fill="#3182ce"/><path d="M 221 95 L 223 97 L 226 94" stroke="white" stroke-width="1" fill="none"/>
+          <text x="230" y="98" fill="#4a5568" font-size="6">N°1955308</text>
+          <rect x="215" y="104" width="120" height="13" fill="#ebf8ff" stroke="#90cdf4"/>
+          <text x="220" y="113" fill="#2b6cb0" font-size="7" font-weight="600">▼ Díaz · 3/3</text>
+          <rect x="220" y="118" width="7" height="7" fill="#3182ce"/><path d="M 221 121 L 223 123 L 226 120" stroke="white" stroke-width="1" fill="none"/>
+          <text x="230" y="124" fill="#4a5568" font-size="6">N°1955341</text>
+          <!-- Dropdown -->
+          <rect x="215" y="135" width="120" height="15" fill="white" stroke="#cbd5e0" rx="2"/>
+          <text x="220" y="145" fill="#2d3748" font-size="7">Ruta destino: Tapia ▾</text>
+          <!-- Move button active -->
+          <rect x="215" y="170" width="120" height="22" fill="#3182ce" rx="4"/>
+          <text x="275" y="185" text-anchor="middle" fill="white" font-size="10" font-weight="700">Mover (10) →</text>
+        </svg>
+        <div class="frame-caption">Un solo arrastre marca 10 docs de 3 vehículos distintos en el acordeón.</div>
+      </div>
+
+    </div>
+    <p style="margin-top:12px;">Un solo arrastre selecciona decenas de documentos. Óptimo para casos de <strong>"mover todo un barrio"</strong>.</p>
+
+    <div class="three-col" style="margin-top:20px;">
+      <div class="card">
+        <h4>Fortaleza</h4>
+        <p>La más potente para selecciones grandes. Resuelve también casos no-spider.</p>
+      </div>
+      <div class="card">
+        <h4>Costo</h4>
+        <p>Nueva dependencia <code>@mapbox/mapbox-gl-draw</code> o implementación manual con bbox query. Nuevo mental model para el usuario.</p>
+      </div>
+      <div class="card">
+        <h4>Complejidad</h4>
+        <p><span class="badge high">Alta</span> Más tiempo, más QA, cambio de UX.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 7: COMPARATIVA -->
+<div class="slide">
+  <div class="slide-header">
+    <h1>6 · Comparativa de alternativas</h1>
+    <p class="subtitle">Caso base: 6 puntos / 3 spiders (mismo escenario de la captura)</p>
+  </div>
+
+  <table class="compare-table">
+    <thead>
+      <tr>
+        <th style="width:18%;">Alternativa</th>
+        <th>Gesto principal</th>
+        <th>Clics (6pts)</th>
+        <th>Latencia</th>
+        <th>Complejidad</th>
+        <th>Riesgo</th>
+        <th>Nueva dep.</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr class="rec-row">
+        <td><span class="badge a">A</span> Selección directa del cluster</td>
+        <td>Alt+clic en cluster</td>
+        <td><strong>~4</strong></td>
+        <td>Sin impacto</td>
+        <td><span class="badge mid">Media</span></td>
+        <td><span class="badge low">Bajo</span></td>
+        <td>No</td>
+      </tr>
+      <tr>
+        <td><span class="badge b">B</span> Tooltip enriquecido</td>
+        <td>Hover + popover</td>
+        <td>~2-3</td>
+        <td>Sin impacto</td>
+        <td><span class="badge low">Baja</span></td>
+        <td><span class="badge low">Bajo</span></td>
+        <td>No</td>
+      </tr>
+      <tr>
+        <td><span class="badge c">C</span> Selección por área</td>
+        <td>Arrastrar rectángulo/lazo</td>
+        <td>~1</td>
+        <td>Sin impacto</td>
+        <td><span class="badge high">Alta</span></td>
+        <td><span class="badge mid">Medio</span></td>
+        <td>Sí (mapbox-gl-draw)</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h2>¿Qué miramos para decidir?</h2>
+  <div class="stats">
+    <div class="stat-box ok">
+      <div class="stat-value">A</div>
+      <div class="stat-label">Mejor relación impacto / esfuerzo</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-value">B</div>
+      <div class="stat-label">Refuerza velocidad en micro-operaciones</div>
+    </div>
+    <div class="stat-box warn">
+      <div class="stat-value">C</div>
+      <div class="stat-label">Potente pero caro, sólo si aparece el caso</div>
+    </div>
+    <div class="stat-box danger">
+      <div class="stat-value">Hoy</div>
+      <div class="stat-label">15+ clics · baseline a batir</div>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 8: RECOMENDACIÓN -->
+<div class="slide">
+  <div class="slide-header">
+    <h1>7 · Recomendación priorizada</h1>
+    <p class="subtitle">Plan por fases para no comprometer el foco de latencia</p>
+  </div>
+
+  <div class="section recommend">
+    <h3><span class="badge rec">Fase 1</span> Alternativa A — Selección directa del cluster</h3>
+    <p>Es la que <strong>más reduce clics</strong> en el escenario reportado, <strong>reutiliza la infraestructura existente</strong> (sin nuevas dependencias) y <strong>preserva el comportamiento actual del spider</strong>. Cierra el loop mapa → acordeón → Mover.</p>
+    <p><strong>Alcance técnico:</strong> cambios acotados al componente principal y una pequeña API pública en el acordeón para aceptar selección externa.</p>
+  </div>
+
+  <div class="section alt-b">
+    <h3><span class="badge b">Fase 2</span> Alternativa B — Tooltip enriquecido</h3>
+    <p>Se suma <em>si</em> tras liberar la Fase 1 el usuario aún siente fricción en operaciones de 2-3 docs donde no quiere ni abrir el acordeón. Implementación barata apoyada en estilos ya existentes.</p>
+  </div>
+
+  <div class="section alt-c">
+    <h3><span class="badge c">Fase 3</span> Alternativa C — Selección por área</h3>
+    <p>Se evalúa solo si aparece el caso de uso de selecciones geográficas amplias (ej: mover 50 docs de un barrio). Requiere nueva dependencia y más QA.</p>
+  </div>
+</div>
+
+<!-- SLIDE 9: PREGUNTAS -->
+<div class="slide">
+  <div class="slide-header">
+    <h1>8 · Preguntas abiertas antes de implementar</h1>
+    <p class="subtitle">Validar con el equipo para cerrar el alcance de la Fase 1</p>
+  </div>
+
+  <div class="question">
+    <strong>1 · Gesto preferido para "seleccionar todo el cluster"</strong>
+    <p>¿Alt + clic? ¿Doble clic? ¿Un pequeño ícono visible en la esquina del cluster (más descubrible pero agrega elemento visual)? Alt+clic no rompe el comportamiento actual.</p>
+  </div>
+
+  <div class="question">
+    <strong>2 · Selección previa: reemplazar o sumar</strong>
+    <p>Al seleccionar un nuevo cluster, ¿limpia lo anterior o se acumula? Propuesta: clic = reemplazar, Shift+clic = sumar. Consistente con selección de archivos en sistemas operativos.</p>
+  </div>
+
+  <div class="question">
+    <strong>3 · Auto-scroll y auto-expansión del acordeón</strong>
+    <p>Al seleccionar un cluster, ¿el acordeón debe ir a la primera fila marcada, o expandir el vehículo y destacar todo el grupo? Afecta el UX cuando los docs están en múltiples vehículos.</p>
+  </div>
+
+  <div class="question">
+    <strong>4 · Reglas de negocio</strong>
+    <p>¿Hay límite de docs que se pueden mover en una operación? ¿Está permitido mezclar geocercas en un mismo "Mover"? Puede ser necesario bloquear o advertir antes de la selección masiva.</p>
+  </div>
+
+  <div class="question">
+    <strong>5 · Foco de la release</strong>
+    <p>Esta iteración está enfocada en latencia. ¿La Fase 1 entra como parte del mismo entregable o se agenda como tarea separada post-release?</p>
+  </div>
+</div>
+
+<!-- SLIDE 10: CIERRE -->
+<div class="hero">
+  <h1>Siguiente paso</h1>
+  <p class="subtitle">Validar las 5 preguntas de la slide anterior y acotar el alcance de la Fase 1.</p>
+  <p class="subtitle">Sin cambios en código hasta entonces.</p>
+</div>
+
+</body>
+</html>
